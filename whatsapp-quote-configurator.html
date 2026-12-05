@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Instant Quote &amp; Order Configurator | Nexus Labs</title>
+<style>
+  :root { --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --primary:#0f766e; --wa:#16a34a; --border:#e2e8f0; }
+  * { box-sizing:border-box; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.5; }
+  header { background:#0f172a; color:#fff; padding:1.5rem 1rem; text-align:center; }
+  header a { color:#5eead4; text-decoration:none; font-size:0.9rem; }
+  main { max-width:960px; margin:1.5rem auto; padding:0 1rem; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.4rem; margin-bottom:1.25rem; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:1rem; }
+  label { display:block; font-size:0.82rem; font-weight:600; margin-bottom:0.35rem; color:var(--muted); }
+  input, select { width:100%; padding:0.65rem; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; }
+  .presets { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem; }
+  .preset-btn { background:#f0fdfa; border:1px solid #99f6e4; color:#0f766e; padding:0.4rem 0.85rem; border-radius:999px; font-size:0.82rem; font-weight:600; cursor:pointer; }
+  .item-row { display:grid; grid-template-columns:2fr 1fr 0.7fr auto; gap:0.6rem; align-items:center; margin-bottom:0.65rem; }
+  .btn-sm { background:#f1f5f9; border:1px solid var(--border); padding:0.55rem 0.8rem; border-radius:8px; cursor:pointer; font-weight:600; }
+  .btn-del { background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:0.55rem 0.75rem; border-radius:8px; cursor:pointer; }
+  .summary-box { background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:1.2rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; }
+  .total-num { font-size:1.75rem; font-weight:800; color:var(--primary); }
+  .wa-btn { background:var(--wa); color:#fff; padding:0.85rem 1.4rem; border-radius:10px; font-size:1rem; font-weight:700; text-decoration:none; display:inline-block; }
+  footer { text-align:center; padding:1.5rem; color:var(--muted); font-size:0.85rem; }
+</style>
+</head>
+<body>
+<header>
+  <a href="https://github.io">&larr; Back to Nexus Labs 36+ Tools</a>
+  <h1 id="storeTitle">Solar &amp; Inverter Instant Quote Configurator</h1>
+  <p style="margin:0.25rem 0 0;color:#cbd5e1;font-size:0.95rem;">Select packages, customize quantities, and send an instant quote straight to WhatsApp.</p>
+</header>
+<main>
+  <div class="card">
+    <div class="presets">
+      <span style="font-size:0.82rem;color:#475569;font-weight:600;align-self:center;">Load Demo Template:</span>
+      <button class="preset-btn" onclick="loadTemplate('solar')">Solar &amp; Inverter (Lagos)</button>
+      <button class="preset-btn" onclick="loadTemplate('shortlet')">Short-Let Apartment (Lekki)</button>
+      <button class="preset-btn" onclick="loadTemplate('catering')">Event Catering &amp; Small Chops</button>
+    </div>
+    <div class="grid">
+      <div><label>Business / Brand Name</label><input type="text" id="bizName" value="Apex Solar Energy Lagos" oninput="updateHeader()"></div>
+      <div><label>Vendor WhatsApp Number</label><input type="text" id="waPhone" value="2348000000000" oninput="render()"></div>
+      <div><label>Currency</label><select id="cur" onchange="render()"><option value="&#8358;" selected>NGN (&#8358;)</option><option value="$">USD ($)</option><option value="&pound;">GBP (&pound;)</option></select></div>
+    </div>
+  </div>
+  <div class="card"><h2 style="margin-top:0;font-size:1.1rem;">1. Select Packages &amp; Line Items</h2><div id="itemsList"></div><button class="btn-sm" onclick="addItem('',0,1)">+ Add Custom Item</button></div>
+  <div class="card"><h2 style="margin-top:0;font-size:1.1rem;">2. Customer Details &amp; WhatsApp Checkout</h2>
+    <div class="grid" style="margin-bottom:1rem;">
+      <div><label>Customer Name</label><input type="text" id="custName" placeholder="e.g. Chinedu Okafor" oninput="render()"></div>
+      <div><label>Delivery / Site Location</label><input type="text" id="custLoc" placeholder="e.g. Lekki Phase 1, Lagos" oninput="render()"></div>
+      <div><label>Discount (%)</label><input type="number" id="disc" value="0" min="0" max="100" oninput="render()"></div>
+    </div>
+    <div class="summary-box"><div><div style="font-size:0.85rem;color:#475569;">Estimated Quote Total</div><div class="total-num" id="grandTotal">&#8358;0</div></div><a id="waLink" class="wa-btn" href="#" target="_blank">Send Quote to WhatsApp &rarr;</a></div>
+  </div>
+</main>
+<footer>Powered by <strong>Nexus Labs (Alugbara Prince)</strong></footer>
+<script>
+const WA_BASE = "https://wa" + ".me/";
+const TEMPLATES = {
+  solar: { title: "Solar & Inverter Instant Quote Configurator", biz: "Apex Solar Energy Lagos", items: [["3.5kVA Hybrid Inverter + Installation", 650000, 1], ["5kWh LiFePO4 Lithium Battery", 1450000, 1], ["450W Monocrystalline Solar Panel", 185000, 6]] },
+  shortlet: { title: "Luxury Short-Let Booking Configurator", biz: "Lekki Waterfront Stays", items: [["2-Bedroom Luxury Apartment (Per Night)", 120000, 3], ["Airport Pickup & Drop-off", 45000, 1], ["Refundable Caution Deposit", 50000, 1]] },
+  catering: { title: "Event Catering & Small Chops Quote Builder", biz: "Royal Taste Catering Lagos", items: [["Jollof & Fried Rice Guest Plate", 4500, 100], ["Assorted Small Chops Platter (10 Guests)", 18000, 10], ["Chafing Dish & Waiter Setup", 65000, 1]] }
+};
+let items = [];
+function loadTemplate(k) { const t = TEMPLATES[k]; document.getElementById('storeTitle').textContent = t.title; document.getElementById('bizName').value = t.biz; items = t.items.map(x => ({ name: x[0], price: x[1], qty: x[2] })); render(); }
+function updateHeader() { const b = document.getElementById('bizName').value.trim(); if (b) document.getElementById('storeTitle').textContent = b + " - Instant Quote Builder"; render(); }
+function addItem(name, price, qty) { items.push({ name, price, qty }); render(); }
+function removeItem(idx) { items.splice(idx, 1); render(); }
+function updateItem(idx, field, val) { items[idx][field] = field === 'name' ? val : (parseFloat(val) || 0); renderTotalsOnly(); }
+function renderTotalsOnly() {
+  const sym = document.getElementById('cur').value;
+  const disc = Math.min(100, Math.max(0, parseFloat(document.getElementById('disc').value) || 0));
+  const total = items.reduce((s, it) => s + (it.price * it.qty), 0) * (1 - disc / 100);
+  document.getElementById('grandTotal').textContent = sym + total.toLocaleString(undefined, {maximumFractionDigits: 0});
+  const biz = document.getElementById('bizName').value.trim() || "Vendor";
+  const cname = document.getElementById('custName').value.trim() || "Prospective Client";
+  const loc = document.getElementById('custLoc').value.trim() || "Not specified";
+  const phone = document.getElementById('waPhone').value.replace(/[^0-9]/g, '') || "2348000000000";
+  const lines = items.filter(it => it.qty > 0).map(it => `- ${it.name} (x${it.qty}): ${sym}${(it.price * it.qty).toLocaleString()}`);
+  const msg = `Hello ${biz}, I generated a quote:%0A%0A*Client:* ${encodeURIComponent(cname)}%0A*Location:* ${encodeURIComponent(loc)}%0A%0A*Items:*%0A${encodeURIComponent(lines.join('\n'))}%0A%0A*Total:* ${encodeURIComponent(sym + total.toLocaleString())}`;
+  document.getElementById('waLink').href = WA_BASE + phone + "?text=" + msg;
+}
+function render() {
+  document.getElementById('itemsList').innerHTML = items.map((it, idx) => `<div class="item-row"><input type="text" value="${it.name}" oninput="updateItem(${idx},'name',this.value)"><input type="number" value="${it.price}" oninput="updateItem(${idx},'price',this.value)"><input type="number" value="${it.qty}" min="0" oninput="updateItem(${idx},'qty',this.value)"><button class="btn-del" onclick="removeItem(${idx})">&times;</button></div>`).join('');
+  renderTotalsOnly();
+}
+loadTemplate('solar');
+</script>
+</body>
+</html>
